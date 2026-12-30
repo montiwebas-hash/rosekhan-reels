@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>محرر ريلز روزخان</title>
+<meta name="claude:search" content="Reel caption editor for the Rose Khan gift shop, in Arabic. A person picks a short vertical video, rewrites the text shown on it, changes its size, colour, position and timing, watches the result live, and saves the finished MP4. Green and gold page with a phone-shaped preview; a subtitle or story text editor.">
+<style>
+@font-face{font-family:Cairo;font-weight:900;src:url(cairo-arabic-900-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FEFC}
+@font-face{font-family:Cairo;font-weight:900;src:url(cairo-latin-900-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Cairo;font-weight:700;src:url(cairo-arabic-700-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FEFC}
+@font-face{font-family:Cairo;font-weight:700;src:url(cairo-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Ruqaa;font-weight:700;src:url(aref-ruqaa-arabic-700-normal.woff2)}
+:root{color-scheme:dark;--g:#0b3d2a;--g2:#082c1f;--g3:#14533b;--au:#f3cf83;--cr:#fffdf7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--g2);color:var(--cr);font:700 16px/1.6 Cairo,Tahoma,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:12px;background:var(--g3);padding:6px 16px}
+button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--au);outline-offset:2px}[hidden]{display:none!important}
+.w{max-width:1160px;margin:auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<style>header{background:var(--g);padding:18px 0 14px}h1{margin:0;font:700 34px/1.3 Ruqaa,Cairo,serif;color:var(--au)}header p{margin:2px 0 12px}
+#list{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+#list button{flex:none;width:104px;padding:0;background:none;scroll-snap-align:start;font-size:13px;line-height:1.4;text-align:center}
+#list img{display:block;width:104px;height:150px;object-fit:cover;border-radius:12px;border:3px solid transparent;margin-bottom:4px;background:var(--g3)}
+#list [aria-pressed=true] img{border-color:var(--au)}#list [aria-pressed=true]{color:var(--au)}
+.own{display:grid;place-items:center;height:150px;border:2px dashed var(--au);border-radius:12px;margin-bottom:4px;padding:8px;color:var(--au)}</style>
+<header><div class="w"><h1>محرر ريلز روزخان</h1><p>اختار الريل، غيّر الكلام، ونزّله.</p><div id="list"></div><input type="file" id="file" accept="video/*" hidden></div></header>
+<style>main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;padding-top:22px;padding-bottom:40px;align-items:start}
+.pv{position:sticky;top:14px}#cv{display:block;width:100%;aspect-ratio:9/16;max-height:72vh;object-fit:contain;border-radius:20px;background:#000;touch-action:pan-y;cursor:ns-resize}
+.bar{display:flex;gap:10px;align-items:center;margin:10px 0}.bar input{flex:1}input[type=range]{accent-color:var(--au);height:44px;width:100%}
+#go{width:100%;background:var(--au);color:var(--g2);font-weight:900;font-size:19px;min-height:54px}#msg{min-height:26px;margin:8px 0 0;text-align:center}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:16px}.pv{top:0;z-index:2;background:var(--g2);padding:8px 0;margin-top:-10px}#cv{max-height:36vh}}</style>
+<main class="w"><section class="pv"><canvas id="cv" width="540" height="960"></canvas>
+<div class="bar"><button id="play" aria-label="تشغيل أو إيقاف">تشغيل</button><input type="range" id="seek" min="0" max="10" step="0.01" value="0" aria-label="مكان الفيديو"><span id="tm" dir="ltr">0.0</span></div>
+<button id="go" disabled>نزّل الفيديو</button><p id="msg" role="status">بيحمّل…</p></section>
+<style>.row{background:var(--g);border-radius:16px;padding:12px;margin-bottom:12px;display:grid;gap:8px}.row.on{box-shadow:0 0 0 2px var(--au)}
+input[type=text],input[type=number]{width:100%;min-height:46px;background:var(--cr);color:#10261c;border:0;border-radius:10px;padding:6px 12px;font-size:17px}
+.t{display:flex;gap:8px;align-items:center;font-size:14px}.t input{width:76px;text-align:center}.t button{margin-inline-start:auto;font-size:14px}
+h2{font:900 20px/1.4 Cairo,sans-serif;margin:22px 0 10px;color:var(--au)}h2:first-child{margin-top:0}
+.acts{display:flex;gap:10px;flex-wrap:wrap}.sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{border:2px solid transparent;font-weight:900}.sw [aria-pressed=true]{outline:3px solid var(--cr);outline-offset:2px}
+.f{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:6px 12px}.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--au)}</style>
+<section id="ed"><h2>الكلام</h2><div id="caps"></div>
+<div class="acts"><button id="add">ضيف جملة هنا</button><button id="undo" disabled>تراجع</button><button id="reset">رجّع الكلام الأصلي</button></div>
+<h2>الشكل</h2><div class="sw" id="sw"></div>
+<div class="f" style="margin-top:12px"><label for="size">حجم الكلام</label><input type="range" id="size" min="0.7" max="1.8" step="0.05"><label for="y">المكان</label><input type="range" id="y" min="60" max="1600" step="10"></div>
+<h2>كارت آخر الفيديو</h2><label class="chk"><input type="checkbox" id="end"> يظهر في آخر ثانيتين باسم روزخان ورقم الواتساب</label><input type="text" id="cta" aria-label="جملة الكارت"></section></main>
+<video id="v" muted playsinline preload="auto" style="position:fixed;width:2px;height:2px;opacity:.01;bottom:0;left:0;pointer-events:none"></video>
+<script src="mp4-muxer.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),v=$('v'),cv=$('cv'),cx=cv.getContext('2d');
+const ST=[['أخضر ودهبي','#0b3d2aeb','#f3cf83','#fffdf7','#f3cf83'],['كريمي وأخضر','#fffdf7f0','#0b3d2a','#8a6420','#f3cf83'],['دهبي وأخضر','#f3cf83f5','#0b3d2a','#0b3d2a','#0b3d2a'],['أبيض من غير خلفية','','#ffffff','#ffffff','']];
+let reels=[],cur=null,s=null,hist=[],busy=false,raf=0,url='',seq=0,last=null;
+const copy=o=>JSON.parse(JSON.stringify(o)),key=r=>'rk:'+r.n;
+const fresh=r=>({caps:r.caps.map(c=>({a:c[0],b:c[1],m:c[2],s:c[3]})),st:0,size:1,y:r.cover?318:250,end:true,cta:r.cta||''});
+const say=t=>$('msg').textContent=t;
+const store=()=>{if(cur&&!cur.own)try{localStorage.setItem(key(cur),JSON.stringify(s))}catch(e){}};
+const push=()=>{const j=JSON.stringify(s);if(hist[hist.length-1]!==j){hist.push(j);if(hist.length>60)hist.shift()}$('undo').disabled=false};
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+function pill(c,rows,y,st,minW,minH,cy){ // rows: [text,font,size,colour]
+  const [,bg,,,line]=ST[st];c.direction='rtl';c.textAlign='center';c.textBaseline='middle';let w=0,h=20;
+  for(const r of rows){for(;;){c.font=`${r[1]} ${r[2]}px ${r[4]||'Cairo'},sans-serif`;r.w=c.measureText(r[0]).width;if(r.w<=900||r[2]<20)break;r[2]-=2}r.h=r[2]*1.45;w=Math.max(w,r.w);h+=r.h}
+  w=Math.max(w+68,minW||0);const H=Math.max(h,minH||0),x=540-w/2;if(bg){rr(c,x,y,w,H,Math.min(30,H/2));c.fillStyle=bg;c.fill();c.strokeStyle=line;c.lineWidth=2;c.stroke()}
+  let t=y+(H-h)/2+10;for(const r of rows){c.font=`${r[1]} ${r[2]}px ${r[4]||'Cairo'},sans-serif`;if(!bg){c.shadowColor='#000c';c.shadowBlur=14;c.shadowOffsetY=2}c.fillStyle=r[3];c.fillText(r[0],540,t+r.h/2);c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;t+=r.h}
+}
+function overlay(c,t,dur){
+  const q=ST[s.st];let hit=false;
+  for(const k of s.caps)if(t>=k.a&&t<k.b&&(k.m||k.s)){hit=true;const rows=[];if(k.m)rows.push([k.m,900,46*s.size,q[2]]);if(k.s)rows.push([k.s,700,34*s.size,q[3]]);c.globalAlpha=k.a>0?Math.min(1,(t-k.a)/.15+.05):1;if(cur.cover)c.globalAlpha=1;pill(c,rows,s.y,s.st,cur.cover?700:0,cur.cover?222:0);c.globalAlpha=1}
+  if(cur.cover&&!hit&&t<dur-2.4)pill(c,[],s.y,s.st||0,700,222);
+  if(s.end&&t>=dur-2.2){c.globalAlpha=Math.min(1,(t-dur+2.2)/.15+.05);const z=s.st==3?0:s.st,q=ST[z],r=[];if(s.cta)r.push([s.cta,900,38,q[3]]);r.push(['روزخان',700,58,q[2],'Ruqaa'],['01020802390',700,36,q[2]]);pill(c,r,1290,z);c.globalAlpha=1}
+}
+function paint(c,W,t){const vw=v.videoWidth,vh=v.videoHeight;c.setTransform(W/1080,0,0,W/1080,0,0);if(vw){const k=Math.max(1080/vw,1920/vh);c.drawImage(v,540-vw*k/2,960-vh*k/2,vw*k,vh*k)}overlay(c,t,v.duration||cur.dur)}
+function draw(){if(!cur||busy)return;const t=v.currentTime;paint(cx,540,t);$('seek').value=t;$('tm').textContent=t.toFixed(1);document.querySelectorAll('.row').forEach((r,i)=>r.classList.toggle('on',t>=s.caps[i]?.a&&t<s.caps[i]?.b))}
+function loop(){draw();raf=v.paused?0:requestAnimationFrame(loop)}
+v.addEventListener('seeked',()=>draw());v.addEventListener('play',()=>{$('play').textContent='إيقاف';if(!raf)loop()});v.addEventListener('pause',()=>{$('play').textContent='تشغيل'});v.addEventListener('ended',()=>{v.currentTime=0});
+const changed=()=>{store();draw()};
+function rows(){const box=$('caps');box.replaceChildren(...s.caps.map((k,i)=>{const d=document.createElement('div');d.className='row';
+  const inp=(id,type,val,ph,f)=>{const e=document.createElement('input');e.type=type;e.id=id+i;e.value=val;e.placeholder=ph;e.setAttribute('aria-label',ph);if(type=='number'){e.step=.1;e.min=0;e.dir='ltr'}e.onfocus=()=>{push();if(!v.paused)v.pause();if(v.currentTime<k.a||v.currentTime>=k.b)v.currentTime=Math.min(k.a+.3,(k.a+k.b)/2)};e.oninput=()=>{f(e.value);changed()};return e};
+  const t=document.createElement('div');t.className='t';const del=document.createElement('button');del.textContent='امسح';del.onclick=()=>{push();s.caps.splice(i,1);rows();changed()};
+  t.append('من',inp('a','number',k.a,'من ثانية',x=>k.a=+x||0),'لحد',inp('b','number',k.b,'لحد ثانية',x=>k.b=+x||0),del);
+  d.append(inp('m','text',k.m,'الجملة',x=>k.m=x),inp('s','text',k.s,'سطر تاني صغير (اختياري)',x=>k.s=x),t);return d}))}
+function ui(){rows();$('size').value=s.size;$('y').value=s.y;$('y').disabled=!!cur.cover;$('end').checked=s.end;$('cta').value=s.cta;$('cta').hidden=!s.end;[...$('sw').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==s.st))}
+$('sw').append(...ST.map((q,i)=>{const b=document.createElement('button');b.textContent=q[0];b.style.cssText=`background:${q[1]||'#5b7468'};color:${q[2]};border-color:${q[4]||'transparent'}`;b.onclick=()=>{push();s.st=i;ui();changed()};return b}));
+for(const [i,k] of [['size','size'],['y','y']]){$(i).onpointerdown=push;$(i).oninput=e=>{s[k]=+e.target.value;changed()}}
+$('end').onchange=e=>{push();s.end=e.target.checked;$('cta').hidden=!s.end;changed();if(s.end)v.currentTime=Math.max(0,v.duration-1.2)};
+$('cta').onfocus=()=>{push();v.pause();v.currentTime=Math.max(0,v.duration-1.2)};$('cta').oninput=e=>{s.cta=e.target.value;changed()};
+$('add').onclick=()=>{push();const a=+v.currentTime.toFixed(1),i=s.caps.findIndex(k=>k.a>a);const n={a,b:+Math.min(a+2.2,v.duration||a+2.2).toFixed(1),m:'',s:''};i<0?s.caps.push(n):s.caps.splice(i,0,n);rows();changed();$('m'+s.caps.indexOf(n)).focus()};
+$('undo').onclick=()=>{let j=hist.pop();while(j&&j===JSON.stringify(s))j=hist.pop();if(j){s=JSON.parse(j);ui();changed()}$('undo').disabled=!hist.length};
+$('reset').onclick=()=>{push();s=fresh(cur);ui();changed();say('رجع الكلام الأصلي. لو عايز اللي كتبته دوس تراجع.')};
+$('play').onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();$('seek').oninput=e=>{v.pause();v.currentTime=+e.target.value};
+let dy=null;cv.onpointerdown=e=>{if(!s||cur.cover||e.pointerType=='touch')return;push();dy=e.clientY;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(dy===null)return;s.y=Math.max(60,Math.min(1600,s.y+(e.clientY-dy)*1920/cv.clientHeight));dy=e.clientY;$('y').value=s.y;draw()};cv.onpointerup=()=>{if(dy!==null){dy=null;store()}};
+async function get(u,id){const r=await fetch(u);if(!r.ok)throw 0;const all=+r.headers.get('content-length')||0,rd=r.body.getReader(),p=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;p.push(value);n+=value.length;if(id==seq)say('بيحمّل الفيديو '+(all?Math.round(n/all*100)+'%':(n/1e6).toFixed(1)+' ميجا'))}return new Blob(p,{type:'video/mp4'})}
+async function open(r,blob){if(busy)return;const id=++seq;v.pause();$('go').disabled=true;cur=r;hist=[];$('undo').disabled=true;let sv=null;if(!r.own)try{sv=JSON.parse(localStorage.getItem(key(r)))}catch(e){}s=sv&&sv.caps?sv:fresh(r);ui();
+  document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n==r.n));
+  try{const b=blob||await get(`clean_${String(r.n).padStart(2,'0')}.mp4`,id);if(id!=seq)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);v.src=url;await new Promise((y,n)=>{v.onloadeddata=y;v.onerror=n});if(id!=seq)return;
+    if(r.own&&!s.caps.length)s.caps=[{a:0,b:+v.duration.toFixed(1),m:'اكتب جملتك هنا',s:''}],rows();$('seek').max=v.duration;v.currentTime=.3;$('go').disabled=false;say(sv?'ده آخر تعديل ليك على الريل ده.':'جاهز للتعديل.')}
+  catch(e){if(id==seq)say('الفيديو ما اتفتحش. جرّب تاني أو اختار ريل تاني.')}}
+async function encode(){const W=1080,H=1920,F=30,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{alpha:false});let cfg=null;
+  if(self.VideoEncoder)for(const codec of['avc1.640028','avc1.4d0028','avc1.42e028']){const o={codec,width:W,height:H,bitrate:12e6,framerate:F};try{if((await VideoEncoder.isConfigSupported(o)).supported){cfg=o;break}}catch(e){}}
+  if(!cfg)throw new Error('codec');const target=new Mp4Muxer.ArrayBufferTarget(),mux=new Mp4Muxer.Muxer({target,video:{codec:'avc',width:W,height:H,frameRate:F},fastStart:'in-memory'});let bad=null;
+  const en=new VideoEncoder({output:(k,m)=>mux.addVideoChunk(k,m),error:e=>bad=e});en.configure(cfg);const N=Math.floor(v.duration*F+.01);
+  const at=t=>new Promise(y=>{const z=setTimeout(y,1500);v.addEventListener('seeked',()=>{clearTimeout(z);y()},{once:true});v.currentTime=t});
+  for(let i=0;i<N;i++){if(bad)throw bad;await at((i+.5)/F);paint(g,W,(i+.5)/F);const f=new VideoFrame(c,{timestamp:Math.round(i*1e6/F),duration:Math.round(1e6/F)});en.encode(f,{keyFrame:i%60==0});f.close();while(en.encodeQueueSize>6)await new Promise(r=>setTimeout(r,4));if(i%6==0){say('بيجهّز الفيديو '+Math.round(i/N*100)+'%… سيب الصفحة مفتوحة');cx.setTransform(1,0,0,1,0,0);cx.drawImage(c,0,0,540,960)}}
+  await en.flush();if(bad)throw bad;mux.finalize();return new Blob([target.buffer],{type:'video/mp4'})}
+async function save(){if(!self.claude?.use){const a=document.createElement('a');a.href=URL.createObjectURL(last.blob);a.download=last.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);say('الفيديو نزل في فولدر التنزيلات.');return}
+  const d=await claude.use('downloads');if(!d){say('التنزيل مش شغال هنا. افتح الصفحة من موقع Claude في Chrome.');return}
+  try{await d.save({filename:last.name,data:last.blob});say('الفيديو اتحفظ عندك.')}catch(e){say(e.code=='declined'?'لغيت الحفظ. دوس «احفظ الفيديو» لو عايزه.':e.code=='host_unavailable'?'تطبيق الموبايل مش بيحفظ ملفات. افتح نفس الصفحة من Chrome.':'الحفظ ما كملش. دوس «احفظ الفيديو» تاني.')}}
+$('go').onclick=async()=>{const sig=cur.n+JSON.stringify(s);if(last&&last.sig==sig){save();return}
+  v.pause();busy=true;$('go').disabled=true;$('ed').inert=true;$('list').inert=true;
+  try{const blob=await encode();last={sig,blob,name:(cur.own?'':String(cur.n).padStart(2,'0')+'-')+cur.name.replace(/[^\p{L}\p{N} ._-]/gu,'')+'.mp4'};busy=false;$('go').textContent='احفظ الفيديو';await save()}
+  catch(e){say(e.message=='codec'?'المتصفح ده مش بيعرف يجهّز فيديو. افتح الصفحة من Chrome على الكمبيوتر أو الموبايل.':'حصلت مشكلة وإحنا بنجهّز الفيديو. جرّب تاني.')}
+  busy=false;$('go').disabled=false;$('ed').inert=false;$('list').inert=false;v.currentTime=.3};
+for(const e of['input','click'])document.addEventListener(e,()=>{if(last&&cur&&!busy)$('go').textContent=last.sig==cur.n+JSON.stringify(s)?'احفظ الفيديو':'نزّل الفيديو'});
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const m=/^(?:clean_)?(\d+)/.exec(f.name),k=/بدون كلام|^clean_/.test(f.name)&&m&&reels.find(r=>r.n==+m[1]);k?open(k,f):open({n:'own'+Date.now(),own:true,name:f.name.replace(/\.[^.]+$/,'')+'-روزخان',cta:'اطلبي على واتساب',caps:[]},f)};
+function card(r){const b=document.createElement('button');b.dataset.n=r.n;b.setAttribute('aria-pressed',false);const i=document.createElement('img');i.loading='lazy';i.alt='';i.src=`thumb_${String(r.n).padStart(2,'0')}.jpg`;b.append(i,`${r.n}. ${r.name}`);b.onclick=()=>open(r);return b}
+(async()=>{try{await Promise.all([document.fonts.load('900 46px Cairo','روز 0'),document.fonts.load('700 34px Cairo','روز 0'),document.fonts.load('700 58px Ruqaa','روز')])}catch(e){}
+  try{reels=(await(await fetch('reels.json')).json()).sort((a,b)=>b.n-a.n)}catch(e){say('قايمة الريلز ما حمّلتش. اعمل تحديث للصفحة.')}
+  const o=document.createElement('button'),d=document.createElement('span');d.className='own';d.textContent='افتح فيديو من جهازك';o.append(d);o.onclick=()=>$('file').click();$('list').append(o,...reels.map(card));if(reels[0])open(reels[0])})();
+}
+</script></body></html>
