@@ -94,7 +94,7 @@ function overlay(c,t,dur){
   if(cur.cover&&!hit&&t<dur-2.4)pill(c,[],s.y,st,700,222);
   if(s.end&&t>=dur-2.2){c.globalAlpha=Math.min(1,(t-dur+2.2)/.15+.05);const z=ST[s.st][1]?s.st:0,q=ST[z],r=[];if(s.cta)r.push([s.cta,900,38,q[3]]);r.push(['روزخان',700,58,q[2],'Ruqaa'],['01020802390',700,36,q[2]]);pill(c,r,1290,z);c.globalAlpha=1}
 }
-function paint(c,W,t,f){const x=f||v,vw=f?f.displayWidth:v.videoWidth,vh=f?f.displayHeight:v.videoHeight;c.setTransform(W/1080,0,0,W/1080,0,0);if(vw){const k=Math.max(1080/vw,1920/vh);c.drawImage(x,540-vw*k/2,960-vh*k/2,vw*k,vh*k)}overlay(c,t,v.duration||cur.dur)}
+function paint(c,W,t,f,rot=0){const x=f||v,vw=f?f.displayWidth:v.videoWidth,vh=f?f.displayHeight:v.videoHeight;c.setTransform(W/1080,0,0,W/1080,0,0);if(vw){const o=rot%2,k=Math.max(1080/(o?vh:vw),1920/(o?vw:vh));c.save();c.translate(540,960);c.rotate(rot*Math.PI/2);c.drawImage(x,-vw*k/2,-vh*k/2,vw*k,vh*k);c.restore()}overlay(c,t,v.duration||cur.dur)}
 
 function draw(){if(!cur||busy)return;const t=v.currentTime;paint(cx,540,t);$('seek').value=t;$('tm').textContent=t.toFixed(1);$('big').hidden=!v.paused||app.classList.contains('kb');if(!v.paused){const i=s.caps.findIndex(k=>t>=k.a&&t<k.b);if(i>=0&&i!=sel){sel=i;ui()}}}
 function loop(){draw();raf=v.paused?0:requestAnimationFrame(loop)}
@@ -150,21 +150,21 @@ function demux(ab){const d=new DataView(ab),u=o=>d.getUint32(o),name=o=>String.f
   const get=(b,...p)=>{for(const n of p){b=b&&kids(b[1],b[2]).find(x=>x[0]==n)}return b};
   const top=['',0,ab.byteLength],moov=get(top,'moov');if(!moov||get(moov,'mvex'))return null;
   for(const tk of kids(moov[1],moov[2]).filter(x=>x[0]=='trak')){const hd=get(tk,'mdia','hdlr');if(!hd||name(hd[1]+8)!='vide')continue;
-    const th=get(tk,'tkhd'),m=th[1]+(d.getUint8(th[1])?52:40);if(u(m)!=65536||u(m+4)||u(m+12)||u(m+16)!=65536)return null;
+    const th=get(tk,'tkhd'),m=th[1]+(d.getUint8(th[1])?52:40);const rot=['1,0,0,1','0,1,-1,0','-1,0,0,-1','0,-1,1,0'].indexOf([0,4,12,16].map(k=>d.getInt32(m+k)/65536).join());if(rot<0)return null;
     const mh=get(tk,'mdia','mdhd'),ts=u(mh[1]+(d.getUint8(mh[1])?20:12)),st=get(tk,'mdia','minf','stbl'),B=n=>get(st,n),sd=B('stsd'),e=sd[1]+8;if(u(sd[1]+4)!=1||name(e+4)!='avc1')return null;
     const cc=kids(e+86,e+u(e)).find(x=>x[0]=='avcC');if(!cc)return null;let shift=0;const el=get(tk,'edts','elst');if(el){if(d.getUint8(el[1])||u(el[1]+4)!=1)return null;shift=d.getInt32(el[1]+12);if(shift<0)return null}
     const sz=B('stsz')[1],N=u(sz+8),fx=u(sz+4),S=[];let i=0;const tt=B('stts')[1];let t=0;for(let k=0;k<u(tt+4);k++)for(let j=0;j<u(tt+8+k*8);j++){S.push({t,n:fx||u(sz+12+4*i++)});t+=u(tt+12+k*8)}if(S.length!=N)return null;
     const ct=B('ctts');i=0;if(ct)for(let k=0;k<u(ct[1]+4);k++)for(let j=0;j<u(ct[1]+8+k*8);j++)S[i++].t+=d.getInt32(ct[1]+12+k*8);
     const ss=B('stss');if(ss)for(let k=0;k<u(ss[1]+4);k++)S[u(ss[1]+8+k*4)-1].key=1;else S.forEach(x=>x.key=1);
     const co=B('stco')||B('co64'),w=co[0]=='co64',sc=B('stsc')[1],C=u(co[1]+4);let q=0;i=0;for(let c=0;c<C;c++){while(q+1<u(sc+4)&&u(sc+8+(q+1)*12)<=c+1)q++;let o=w?u(co[1]+8+c*8)*2**32+u(co[1]+12+c*8):u(co[1]+8+c*4);for(let j=0;j<u(sc+12+q*12)&&i<N;j++){S[i].o=o;o+=S[i++].n}}if(i!=N||!S[0].key)return null;
-    for(const x of S)x.t=(x.t-shift)/ts;const desc=new Uint8Array(ab.slice(cc[1],cc[2])),hx=k=>desc[k].toString(16).padStart(2,'0');return{S,desc,codec:'avc1.'+hx(1)+hx(2)+hx(3)}}
+    for(const x of S)x.t=(x.t-shift)/ts;const desc=new Uint8Array(ab.slice(cc[1],cc[2])),hx=k=>desc[k].toString(16).padStart(2,'0');return{S,desc,rot,codec:'avc1.'+hx(1)+hx(2)+hx(3)}}
   return null}
 async function reader(){ // next(t) gives the frame shown at time t; t only goes up
   if(!self.VideoDecoder||!vb||vb.size>25e7)return null;let ab,m;try{ab=await vb.arrayBuffer();m=demux(ab)}catch(e){return null}if(!m)return null;
   const o={codec:m.codec,description:m.desc};try{if(!(await VideoDecoder.isConfigSupported(o)).supported)return null}catch(e){return null}
   let i=0,bad=false,fl=false,now=null;const q=[],de=new VideoDecoder({output:f=>q.push(f),error:()=>bad=true});de.configure(o);
   const close=()=>{for(const f of q)f.close();q.length=0;now?.close();now=null;try{de.close()}catch(e){}};
-  return{close,next:async t=>{const T=t*1e6,z=performance.now();for(;;){if(bad)throw 0;while(q.length&&q[0].timestamp<=T){now?.close();now=q.shift()}if(now&&(q.length||fl==2))return now;
+  return{rot:m.rot,close,next:async t=>{const T=t*1e6,z=performance.now();for(;;){if(bad)throw 0;while(q.length&&q[0].timestamp<=T){now?.close();now=q.shift()}if(now&&(q.length||fl==2))return now;
     while(i<m.S.length&&de.decodeQueueSize<8&&q.length<3){const x=m.S[i++];de.decode(new EncodedVideoChunk({type:x.key?'key':'delta',timestamp:Math.round(x.t*1e6),data:new Uint8Array(ab,x.o,x.n)}))}
     if(i==m.S.length&&!fl){fl=1;de.flush().then(()=>fl=2,()=>bad=true)}if(performance.now()-z>5000)throw 0;await new Promise(y=>setTimeout(y,2))}}}}
 async function encode(){let W=1080,H=1920,cfg=null;const F=30;
@@ -173,7 +173,7 @@ async function encode(){let W=1080,H=1920,cfg=null;const F=30;
   const target=new Mp4Muxer.ArrayBufferTarget(),mux=new Mp4Muxer.Muxer({target,...(au?{audio:{codec:au.m,numberOfChannels:2,sampleRate:48000}}:{}),video:{codec:'avc',width:W,height:H,frameRate:F},fastStart:'in-memory'});let bad=null;
   const en=new VideoEncoder({output:(k,m)=>mux.addVideoChunk(k,m),error:e=>bad=e});en.configure(cfg);const N=Math.floor(v.duration*F+.01);
   const at=t=>new Promise(y=>{const z=setTimeout(y,1500);v.addEventListener('seeked',()=>{clearTimeout(z);y()},{once:true});v.currentTime=t});
-  stop=false;let rd=await reader();try{for(let i=0;i<N;i++){if(bad)throw bad;if(stop){en.close();throw new Error('stop')}const t=(i+.5)/F;let fr=null;if(rd)try{fr=await rd.next(t)}catch(e){rd.close();rd=null}if(!fr)await at(t);paint(g,W,t,fr);const f=new VideoFrame(c,{timestamp:Math.round(i*1e6/F),duration:Math.round(1e6/F)});en.encode(f,{keyFrame:i%60==0});f.close();while(en.encodeQueueSize>6)await new Promise(r=>setTimeout(r,4));if(i%6==0){wait('بيجهّز الفيديو…',i/N*100,'سيب الصفحة مفتوحة لحد ما يخلص');cx.setTransform(1,0,0,1,0,0);cx.drawImage(c,0,0,540,960)}}}finally{self.fast=!!rd;rd?.close()}
+  stop=false;let rd=await reader();try{for(let i=0;i<N;i++){if(bad)throw bad;if(stop){en.close();throw new Error('stop')}const t=(i+.5)/F;let fr=null;if(rd)try{fr=await rd.next(t)}catch(e){rd.close();rd=null}if(!fr)await at(t);paint(g,W,t,fr,fr?rd.rot:0);const f=new VideoFrame(c,{timestamp:Math.round(i*1e6/F),duration:Math.round(1e6/F)});en.encode(f,{keyFrame:i%60==0});f.close();while(en.encodeQueueSize>6)await new Promise(r=>setTimeout(r,4));if(i%6==0){wait('بيجهّز الفيديو…',i/N*100,'سيب الصفحة مفتوحة لحد ما يخلص');cx.setTransform(1,0,0,1,0,0);cx.drawImage(c,0,0,540,960)}}}finally{self.fast=!!rd;rd?.close()}
   await en.flush();if(bad)throw bad;
   if(au){const ae=new AudioEncoder({output:(k,m)=>mux.addAudioChunk(k,m),error:e=>bad=e});ae.configure(au.o);const l=mix.getChannelData(0),r=mix.getChannelData(1),Z=4800;for(let i=0;i<l.length;i+=Z){const n=Math.min(Z,l.length-i),d=new Float32Array(n*2);d.set(l.subarray(i,i+n));d.set(r.subarray(i,i+n),n);const a=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/48000*1e6),data:d});ae.encode(a);a.close()}await ae.flush();ae.close();if(bad)throw bad}mux.finalize();return new Blob([target.buffer],{type:'video/mp4'})}
 
