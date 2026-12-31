@@ -72,7 +72,7 @@ const ST=[['أخضر ودهبي','#0b3d2aeb','#f3cf83','#fffdf7','#f3cf83'],['ك
 const SHOW=[4,0,5,7,6,1,8,2,9,3],FN=[['Cairo',900,1],['Changa',700,1.06],['Lalezar',400,1.18],['Marhey',700,1.04],['Rubik',800,1],['Baloo',800,1.1],['Ruqaa',700,1.12]];
 let reels=[],cur=null,s=null,sel=0,tab=0,hist=[],busy=false,raf=0,url='',seq=0,last=null,area=null,tt=0,two=null,ac=null,snd=null,own=null,ownOn=true,srcs=[],vb=null;
 const key=r=>'rk:'+r.n,dur=()=>v.duration||cur.dur||10;
-const fresh=r=>({caps:r.caps.map(c=>({a:c[0],b:c[1],m:c[2],s:c[3]})),st:0,size:1,y:r.cover?318:250,end:true,cta:r.cta||''});
+const fresh=r=>({caps:r.caps.map(c=>({a:c[0],b:c[1],m:c[2],s:c[3]})),st:r.st||0,...(r.f?{f:r.f}:{}),size:r.size||1,y:r.y||(r.cover?318:250),end:r.end!==false,cta:r.cta||''});
 const say=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3500)};
 const wait=(t,p,n)=>{$('load').hidden=!t;if(t){$('lt').textContent=t;$('lp').value=p||0;$('ln').textContent=n||''}};
 let stop=false;$('lc').onclick=()=>{if(busy)stop=true;else home()};
@@ -141,7 +141,7 @@ self.visualViewport?.addEventListener('resize',fit);self.visualViewport?.addEven
 async function get(u,id){const r=await fetch(u);if(!r.ok)throw 0;const all=+r.headers.get('content-length')||0,rd=r.body.getReader(),p=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;p.push(value);n+=value.length;if(id==seq)wait('بيفتح الريل…',all?Math.min(100,n/all*100):50,(n/1e6).toFixed(1)+' ميجا')}return new Blob(p,{type:'video/mp4'})}
 async function open(r,blob){const id=++seq;v.pause();$('go').disabled=true;cur=r;hist=[];sel=0;tab=0;snd=own=null;ownOn=true;sui();let sv=null;if(!r.own)try{sv=JSON.parse(localStorage.getItem(key(r)))}catch(e){}s=sv&&sv.caps?sv:{...fresh(r),...(r.own?{}:allSt())};$('nm').textContent=r.name;$('home').hidden=true;app.hidden=false;cx.clearRect(0,0,540,960);ui();fit();wait('بيفتح الريل…',0);
   try{const b=blob||await get(`clean_${String(r.n).padStart(2,'0')}.mp4`,id);if(id!=seq)return;if(url)URL.revokeObjectURL(url);vb=b;url=URL.createObjectURL(b);const ld=()=>new Promise((y,n)=>{v.src=url;v.load();v.onloadeddata=y;v.onerror=n;setTimeout(()=>{if(v.readyState<2)v.play().then(()=>v.pause()).catch(()=>{})},1200);setTimeout(()=>v.readyState>=2?y():n(),15000)});await ld().catch(()=>id==seq&&ld());if(id!=seq)return;
-    if(r.own&&!s.caps.length){s.caps=[{a:0,b:+v.duration.toFixed(1),m:'اكتب جملتك هنا',s:''}];ui()}if(r.own&&b.size<15e7)dec(b).then(x=>{if(cur===r){own=x;sui()}}).catch(()=>{});$('seek').max=v.duration;v.currentTime=.3;$('go').disabled=false;wait();say('دوس على الكلام عشان تغيّره، أو اسحبه عشان تحرّكه.')}
+    if(r.own&&!s.caps.length){s.caps=[{a:0,b:+v.duration.toFixed(1),m:'اكتب جملتك هنا',s:''}];ui()}if((r.own||r.a)&&b.size<15e7){const d=dec(b).then(x=>{if(cur===r){own=x;sui()}}).catch(()=>{});if(r.a){await d;if(id!=seq)return}}$('seek').max=v.duration;v.currentTime=.3;$('go').disabled=false;wait();say(s.caps.length?'دوس على الكلام عشان تغيّره، أو اسحبه عشان تحرّكه.':'الريل ده للعرض بموسيقى ومن غير كلام. لو عايز كلام دوس «+ جملة».')}
   catch(e){if(id==seq){wait();home();say('الفيديو ما اتفتحش. جرّب تاني.')}}}
 function home(){seq++;v.pause();snd=own=null;cur=null;app.hidden=true;$('home').hidden=false;grid();wait();if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
 const route=()=>{const n=+location.hash.slice(1),r=reels.find(x=>x.n==n);if(r){if(cur!==r)open(r)}else if(cur&&!cur.own&&!busy)home()};addEventListener('hashchange',route);
